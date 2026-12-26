@@ -1,0 +1,11 @@
+{
+  "name": "PurgareTypecheck",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Purgare": { "$path": "../../src" },
+      "Valid": { "$path": "valid.luau" },
+      "Invalid": { "$path": "invalid.luau" }
+    }
+  }
+}

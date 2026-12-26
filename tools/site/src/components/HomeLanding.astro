@@ -1,0 +1,821 @@
+---
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { withBase } from '../lib/site.mjs';
+import type { BenchMode, BenchmarksData, QuickStartData, RivalRow } from '../lib/types';
+
+interface Props {
+	data: BenchmarksData;
+	quickstart: QuickStartData;
+}
+
+const { data, quickstart } = Astro.props;
+const releases = `${data.repoUrl}/releases`;
+
+function findRow(lib: string, mode: BenchMode, workload: string): RivalRow {
+	const found = data.rows.find((r) => r.lib === lib && r.mode === mode && r.workload === workload && r.status === 'ok');
+	if (!found) throw new Error(`benchmarks has no ${lib}/${mode}/${workload} row`);
+	return found;
+}
+
+const p64 = findRow('Purgare', 'native', 'add_fn_64_clean (1k x 64)');
+const t64 = findRow('Trove', 'native', 'add_fn_64_clean (1k x 64)');
+const pConn = findRow('Purgare', 'native', 'connect_8_clean (5k x 8)');
+const tConn = findRow('Trove', 'native', 'connect_8_clean (5k x 8)');
+const pRem = findRow('Purgare', 'native', 'remove_500_of_1000 (20x)');
+const tRem = findRow('Trove', 'native', 'remove_500_of_1000 (20x)');
+
+const readings = [
+	{
+		label: '64-task cleanup',
+		value: `${p64.median_ms.toFixed(2)} ms`,
+		detail: `${(t64.median_ms / p64.median_ms).toFixed(2)}× vs Trove`,
+	},
+	{
+		label: 'Connect + clean',
+		value: `${pConn.median_ms.toFixed(2)} ms`,
+		detail: `${(tConn.median_ms / pConn.median_ms).toFixed(2)}× vs Trove`,
+	},
+	{
+		label: '500/1,000 removes',
+		value: `${pRem.median_ms.toFixed(2)} ms`,
+		detail: `${(tRem.median_ms / pRem.median_ms).toFixed(2)}× vs Trove`,
+	},
+];
+
+// Visual diagram of Purgare's 7-field 8-slot Luau DUPTABLE + packed _items layout.
+const layoutSlots = [
+	{ name: '_items', kind: 'array | false', width: 2, framing: true },
+	{ name: '_len', kind: 'int', width: 1, framing: true },
+	{ name: '_dead', kind: 'int', width: 1, framing: true },
+	{ name: '_keys', kind: 'map | false', width: 1, framing: false },
+	{ name: '_state', kind: 'bits', width: 1, framing: false },
+	{ name: '_parent', kind: 'ref | false', width: 1, framing: false },
+	{ name: '_parentSlot', kind: 'int', width: 1, framing: false },
+];
+const totalUnits = layoutSlots.reduce((sum, s) => sum + s.width, 0);
+
+// Snapshot workloads shown on the landing page (shared scale across native & interpreted).
+const SNAPSHOT_WORKLOADS = [
+	{ id: 'add_fn_8_clean (5k x 8)', label: '8 functions × 5k' },
+	{ id: 'add_fn_64_clean (1k x 64)', label: '64 functions × 1k' },
+	{ id: 'add_destroy_8_clean (5k x 8)', label: '8 Destroy() × 5k' },
+	{ id: 'connect_8_clean (5k x 8)', label: '8 Connect() × 5k' },
+	{ id: 'keyed_8_clean (5k x 8)', label: '8 keyed Set() × 5k' },
+	{ id: 'extend_4x2_clean (5k)', label: '4 Extend() scopes × 5k' },
+	{ id: 'remove_500_of_1000 (20x)', label: '500/1,000 Remove() × 20' },
+];
+
+const modes: BenchMode[] = ['native', 'interpreted'];
+const TICKS = 5;
+
+function bestRival(mode: BenchMode, workload: string): RivalRow {
+	const others = data.rows
+		.filter((r) => r.lib !== 'Purgare' && r.mode === mode && r.workload === workload && r.status === 'ok')
+		.sort((a, b) => a.median_ms - b.median_ms);
+	if (!others.length) throw new Error(`no rival row for ${mode}/${workload}`);
+	return others[0];
+}
+
+const largest = Math.max(
+	...modes.flatMap((m) =>
+		SNAPSHOT_WORKLOADS.flatMap((w) => [findRow('Purgare', m, w.id).median_ms, bestRival(m, w.id).median_ms])
+	)
+);
+const step = [1, 2, 5, 10, 15, 20, 25, 50].find((s) => s * TICKS >= largest) ?? Math.ceil(largest / TICKS);
+const scale = step * TICKS;
+const ticks = Array.from({ length: TICKS + 1 }, (_, i) => i * step);
+
+type SnapshotCell = [purgareMs: number, rivalMs: number, rivalName: string];
+const payload = {
+	scale,
+	modes: Object.fromEntries(
+		modes.map((m) => [
+			m,
+			Object.fromEntries(
+				SNAPSHOT_WORKLOADS.map((w) => {
+					const p = findRow('Purgare', m, w.id);
+					const r = bestRival(m, w.id);
+					return [w.id, [p.median_ms, r.median_ms, r.displayName] as SnapshotCell];
+				})
+			),
+		])
+	) as Record<BenchMode, Record<string, SnapshotCell>>,
+};
+const share = (ms: number) => `--w:${((ms / scale) * 100).toFixed(2)}%`;
+
+const guides = [
+	{ href: withBase('/getting-started/'), title: 'Getting started', text: 'Install the model, track resources, and tear them down cleanly.' },
+	{ href: withBase('/api/'), title: 'API reference', text: 'Every method, auto-detection rule, lifecycle guarantee, and exported type.' },
+	{ href: withBase('/migrating/'), title: 'Migrating', text: 'Side-by-side equivalents from Trove, Janitor, Maid, Broom, Cull, and Scythe.' },
+	{ href: withBase('/benchmarks/'), title: 'Benchmarks', text: `Interactive 7-way timings in @native and Interpreted Luau across 12 workloads.` },
+	{ href: withBase('/design/'), title: 'Design', text: '7-field layout, pooled flat arrays, single-xpcall tree drain, and adaptive O(1) indexing.' },
+	{ href: withBase('/changelog/'), title: 'Changelog', text: 'What changed in each release.' },
+];
+---
+
+<div class="home" data-home-landing>
+	<section class="hero-grid not-content" aria-label="Introduction">
+		<div class="intro">
+			<a class="release" href={releases}>Release v{data.version}</a>
+			<p class="name" aria-hidden="true">Purgare</p>
+			<p class="summary">
+				Purgare is a cleanup and resource lifecycle library for Roblox. It cleans in strict LIFO order,
+				isolates errors with full tracebacks, and runs on pooled flat arrays with zero wrapper tables.
+			</p>
+			<div class="actions">
+				<a class="action primary" href={withBase("/getting-started/")}>Get started</a>
+				<a class="action" href={withBase("/benchmarks/")}>Explore benchmarks</a>
+				<a class="action plain" href={withBase("/api/")}>API reference</a>
+			</div>
+			<dl class="readings">
+				{
+					readings.map((r) => (
+						<div>
+							<dt>{r.label}</dt>
+							<dd>
+								<strong>{r.value}</strong>
+								<span>{r.detail}</span>
+							</dd>
+						</div>
+					))
+				}
+			</dl>
+			<p class="conditions">
+				Median of {data.rounds} P-core pinned rounds under <code>@native</code> Luau (luneblox {data.luneblox}).
+			</p>
+		</div>
+
+		<div class="start">
+			<Tabs>
+				{
+					quickstart.tabs.map((tab) => (
+						<TabItem label={tab.label}>
+							<Code lang="luau" title={tab.title} code={tab.code} />
+						</TabItem>
+					))
+				}
+			</Tabs>
+			{quickstart.lead && <p class="lead">{quickstart.lead}</p>}
+		</div>
+
+		<figure class="layout">
+			<figcaption>
+				Every <code>Purgare.new()</code> allocates one 7-field Luau <code>DUPTABLE</code> (7/8 load factor in
+				an 8-slot hash table, zero <code>__index</code> fallthrough). Tasks pack into a single pooled
+				<code>[obj, kind, ...]</code> array with zero per-item wrapper tables.
+			</figcaption>
+			<ol style={`--units:${totalUnits}`}>
+				{
+					layoutSlots.map((slot) => (
+						<li class:list={[{ framing: slot.framing }]} style={`--n:${slot.width}`}>
+							<span class="cells" aria-hidden="true">
+								{Array.from({ length: slot.width }, () => (
+									<i />
+								))}
+							</span>
+							<span class="field"><code>{slot.name}</code></span>
+							<span class="type">{slot.kind}</span>
+						</li>
+					))
+				}
+			</ol>
+		</figure>
+	</section>
+
+	<section class="rail not-content" aria-labelledby="home-capabilities">
+		<div class="rail-head">
+			<h2 id="home-capabilities">What Purgare fixes</h2>
+		</div>
+		<div class="capabilities">
+			<div>
+				<h3>Strict LIFO &amp; error isolation</h3>
+				<p>
+					Resources always tear down in reverse acquisition order — even after arbitrary
+					<code>Remove</code>, <code>Detach</code>, or keyed <code>Set</code> replacements. One
+					<code>xpcall</code> covers the entire <code>Clean()</code> tree, warning with a traceback and
+					never leaking remaining tasks.
+				</p>
+			</div>
+			<div>
+				<h3>Safe threads &amp; auto-pruning</h3>
+				<p>
+					A tracked <code>Delay</code>, <code>Defer</code>, or <code>Spawn</code> thread calling
+					<code>Destroy()</code> on itself never throws <code>cannot cancel thread</code>. Completed
+					threads, <code>Once</code> listeners, and settled promises detach in O(1) so long-lived cleaners
+					never leak dead handles.
+				</p>
+			</div>
+			<div>
+				<h3>Leak-proof async teardown</h3>
+				<p>
+					<code>Clean()</code> keeps a cleaner reusable; <code>Destroy()</code> permanently seals it. If
+					an async coroutine resumes after teardown and calls <code>Add</code>, <code>Connect</code>, or
+					<code>Spawn</code>, Purgare immediately cleans or skips the late resource.
+				</p>
+			</div>
+			<div>
+				<h3>Zero-alloc steady state &amp; strict types</h3>
+				<p>
+					Cleared backing arrays and key maps recycle through bounded pools, custom disposers
+					(<code>Add(handle, releaseFn)</code>) allocate zero closures, large cleaners lazily build an O(1)
+					object index, and every generic signature is verified with <code>luau-lsp</code>.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="rail not-content" aria-labelledby="home-frame" data-home-bench data-mode="native">
+		<div class="rail-head cx">
+			<h2 id="home-frame">Purgare vs best rival</h2>
+			<p>
+				Median time across 7 libraries (Trove, Janitor, Maid, Broom, Cull, Scythe). Shorter is better, and
+				both modes share one scale.
+			</p>
+			<div class="cx-control">
+				<span class="cx-control-label" id="home-mode-label">Luau mode</span>
+				<div class="cx-seg" role="group" aria-labelledby="home-mode-label">
+					<button type="button" data-set-mode="native" aria-pressed="true">@native (server)</button>
+					<button type="button" data-set-mode="interpreted" aria-pressed="false">Interpreted (client)</button>
+				</div>
+			</div>
+			<div class="cx-legend">
+				<span><i class="cx-c1"></i>Purgare (with xpcall + LIFO)</span>
+				<span><i class="cx-compare"></i>Fastest other library</span>
+			</div>
+			<p><a href={withBase("/benchmarks/")}>Explore all 12 workloads</a></p>
+			<p class="sr-only" role="status" data-home-status></p>
+		</div>
+		<div class="snapshot cx">
+			<figure>
+				<figcaption class="cx-title">Core workloads (milliseconds, lower is better)</figcaption>
+				<div class="cx-rows">
+					<div class="cx-row column-names" aria-hidden="true">
+						<span></span><span></span><span class="cx-value">Purgare</span><span class="cx-value">Best rival</span>
+					</div>
+					{
+						SNAPSHOT_WORKLOADS.map((w) => {
+							const p = findRow('Purgare', 'native', w.id);
+							const r = bestRival('native', w.id);
+							return (
+								<div class="cx-row" data-key={w.id}>
+									<span class="cx-name">{w.label}</span>
+									<span class="cx-track dual">
+										<span class="cx-fill cx-c1" data-p style={share(p.median_ms)} />
+										<span class="cx-fill cx-compare" data-r style={share(r.median_ms)} />
+									</span>
+									<span class="cx-value">
+										<span data-pms>{p.median_ms.toFixed(2)}</span> ms
+									</span>
+									<span class="cx-value rival-col">
+										<span data-rms>{r.median_ms.toFixed(2)}</span> ms
+										<small data-rname>{r.displayName}</small>
+									</span>
+								</div>
+							);
+						})
+					}
+				</div>
+				<div class="cx-axis" aria-hidden="true">
+					<span>{ticks.map((t) => <span>{t}</span>)}</span>
+				</div>
+			</figure>
+		</div>
+		<script is:inline type="application/json" data-payload set:html={JSON.stringify(payload).replace(/</g, '\\u003c')} />
+	</section>
+
+	{
+		Astro.slots.has('whats-new') && (
+			<section class="rail" aria-labelledby="home-new">
+				<div class="rail-head not-content">
+					<h2 id="home-new">What's in v{data.version}</h2>
+					<p>
+						<a href={withBase("/changelog/")}>Read the full changelog</a>
+					</p>
+				</div>
+				<div class="whats-new">
+					<slot name="whats-new" />
+				</div>
+			</section>
+		)
+	}
+
+	<section class="rail not-content" aria-labelledby="home-guides">
+		<div class="rail-head">
+			<h2 id="home-guides">Guides and reference</h2>
+		</div>
+		<ul class="guides">
+			{
+				guides.map((g) => (
+					<li>
+						<a href={g.href}>{g.title}</a>
+						<span>{g.text}</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-home-bench]')) {
+		const raw = root.querySelector<HTMLScriptElement>('script[data-payload]')?.textContent;
+		if (!raw) continue;
+		const payload = JSON.parse(raw) as {
+			scale: number;
+			modes: Record<string, Record<string, [number, number, string]>>;
+		};
+		const status = root.querySelector<HTMLElement>('[data-home-status]');
+		const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-set-mode]')];
+		const rows = [...root.querySelectorAll<HTMLElement>('[data-key]')];
+
+		const apply = (mode: string) => {
+			root.dataset.mode = mode;
+			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.setMode === mode));
+			const cells = payload.modes[mode];
+			if (!cells) return;
+			for (const row of rows) {
+				const key = row.dataset.key!;
+				const entry = cells[key];
+				if (!entry) continue;
+				const [pMs, rMs, rName] = entry;
+				row.querySelector<HTMLElement>('[data-p]')?.style.setProperty('--w', `${((pMs / payload.scale) * 100).toFixed(2)}%`);
+				row.querySelector<HTMLElement>('[data-r]')?.style.setProperty('--w', `${((rMs / payload.scale) * 100).toFixed(2)}%`);
+				const pEl = row.querySelector<HTMLElement>('[data-pms]');
+				const rEl = row.querySelector<HTMLElement>('[data-rms]');
+				const nEl = row.querySelector<HTMLElement>('[data-rname]');
+				if (pEl) pEl.textContent = pMs.toFixed(2);
+				if (rEl) rEl.textContent = rMs.toFixed(2);
+				if (nEl) nEl.textContent = rName;
+			}
+			if (status) status.textContent = `Showing ${mode === 'native' ? '@native' : 'Interpreted'} timings.`;
+		};
+
+		for (const b of buttons) {
+			b.addEventListener('click', () => apply(b.dataset.setMode!));
+		}
+	}
+</script>
+
+<style>
+	.home {
+		color: var(--iterum-body);
+	}
+
+	.home :is(p, dl, dd, ol, ul, figure, h2, h3) {
+		margin: 0;
+	}
+
+	.home :is(section.not-content, .rail-head) a:not(.action, .release) {
+		color: var(--sl-color-text-accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+
+	.home :is(section.not-content, .rail-head) a:not(.action, .release):hover {
+		color: var(--iterum-ink);
+	}
+
+	.home section.not-content :not(pre) > code {
+		font-size: 0.9em;
+		overflow-wrap: anywhere;
+	}
+
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: clamp(2.5rem, 4vw, 3.5rem) clamp(2rem, 4.5vw, 4.5rem);
+		padding-block: clamp(2.25rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+	}
+
+	.intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.release {
+		border: 1px solid var(--iterum-border);
+		border-radius: var(--iterum-radius);
+		background: var(--iterum-surface);
+		color: var(--iterum-ink);
+		padding: 0.1875rem 0.625rem;
+		font-size: var(--sl-text-xs);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.release:hover {
+		border-color: var(--iterum-cobalt);
+	}
+
+	.name {
+		color: var(--iterum-ink);
+		font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+		font-weight: 700;
+		letter-spacing: -0.035em;
+		line-height: 1;
+		margin-top: 1.5rem !important;
+	}
+
+	.summary {
+		font-size: var(--sl-text-lg);
+		line-height: 1.55;
+		margin-top: 1rem !important;
+		max-width: 27em;
+		text-wrap: pretty;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 1.75rem;
+	}
+
+	.action {
+		border: 1px solid var(--iterum-border-strong);
+		border-radius: var(--iterum-radius);
+		color: var(--iterum-ink);
+		padding: 0.5625rem 1rem;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.3;
+		text-decoration: none;
+	}
+
+	.action:hover {
+		border-color: var(--iterum-cobalt);
+		color: var(--iterum-cobalt);
+	}
+
+	.action.primary {
+		border-color: var(--iterum-cobalt);
+		background: var(--iterum-cobalt);
+		color: var(--iterum-on-cobalt);
+	}
+
+	.action.primary:hover {
+		border-color: var(--iterum-cobalt-hover);
+		background: var(--iterum-cobalt-hover);
+		color: var(--iterum-on-cobalt);
+	}
+
+	.action.plain {
+		border-color: transparent;
+		padding-inline: 0.5rem;
+	}
+
+	.action.plain:hover {
+		text-decoration: underline;
+	}
+
+	.readings {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+		gap: 0.75rem 1.25rem;
+		width: 100%;
+		margin-top: auto !important;
+		padding-top: 2.25rem;
+	}
+
+	.readings > div + div {
+		border-inline-start: 1px solid var(--iterum-border);
+		padding-inline-start: 1.25rem;
+	}
+
+	.readings dt,
+	.readings dd span {
+		color: var(--iterum-muted);
+		font-size: var(--sl-text-xs);
+		line-height: 1.5;
+	}
+
+	.readings dd strong {
+		display: block;
+		color: var(--iterum-ink);
+		font-size: 1.3125rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.4;
+		white-space: nowrap;
+	}
+
+	.conditions {
+		color: var(--iterum-muted);
+		font-size: var(--sl-text-xs);
+		margin-top: 0.75rem !important;
+	}
+
+	.start {
+		min-width: 0;
+	}
+
+	.start :global([role='tabpanel'] pre) {
+		min-height: 16.5rem;
+	}
+
+	.lead {
+		color: var(--iterum-muted);
+		font-size: var(--sl-text-sm);
+		margin-top: 0.75rem !important;
+		max-width: 42rem;
+	}
+
+	.layout {
+		grid-column: 1 / -1;
+	}
+
+	.layout figcaption {
+		font-size: var(--sl-text-sm);
+		margin-bottom: 0.875rem;
+	}
+
+	.layout ol {
+		display: grid;
+		grid-template-columns: repeat(var(--units), minmax(0, 1fr));
+		list-style: none;
+		padding: 0;
+	}
+
+	.layout li {
+		grid-column: span var(--n);
+		display: grid;
+		grid-template-rows: auto auto auto;
+		font-size: var(--sl-text-xs);
+		line-height: 1.4;
+		min-width: 0;
+		--mark: var(--iterum-cobalt);
+		--wash: var(--iterum-cobalt-wash);
+	}
+
+	.layout li.framing {
+		--mark: var(--iterum-teal);
+		--wash: var(--iterum-teal-wash);
+	}
+
+	.cells {
+		display: grid;
+		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		height: 2.25rem;
+		border-inline-start: 2px solid var(--mark);
+		background: var(--wash);
+		margin-bottom: 0.4375rem;
+	}
+
+	.cells i + i {
+		border-inline-start: 1px solid var(--iterum-ground);
+	}
+
+	.field {
+		color: var(--iterum-ink);
+		font-weight: 500;
+	}
+
+	.type {
+		color: var(--iterum-muted);
+	}
+
+	.rail {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+		gap: 2rem clamp(2rem, 4.5vw, 4.5rem);
+		border-top: 1px solid var(--iterum-border);
+		padding-block: clamp(2.5rem, 5vw, 4rem);
+	}
+
+	.rail-head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.55;
+	}
+
+	.rail-head h2 {
+		color: var(--iterum-ink);
+		font-size: 1.5rem;
+		font-weight: 600;
+		letter-spacing: -0.018em;
+		line-height: 1.2;
+		text-wrap: balance;
+	}
+
+	.capabilities {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.capabilities > div {
+		padding: 1.75rem;
+	}
+
+	.capabilities > div:nth-child(odd) {
+		border-inline-end: 1px solid var(--iterum-border);
+		padding-inline-start: 0;
+	}
+
+	.capabilities > div:nth-child(even) {
+		padding-inline-end: 0;
+	}
+
+	.capabilities > div:nth-child(-n + 2) {
+		border-bottom: 1px solid var(--iterum-border);
+		padding-top: 0;
+	}
+
+	.capabilities > div:nth-child(n + 3) {
+		padding-bottom: 0;
+	}
+
+	.capabilities h3 {
+		color: var(--iterum-ink);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		line-height: 1.35;
+		margin-bottom: 0.5rem;
+	}
+
+	.capabilities p {
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		max-width: 34rem;
+		text-wrap: pretty;
+	}
+
+	.rail-head.cx {
+		container-type: normal;
+	}
+
+	.snapshot {
+		display: grid;
+		gap: 2rem;
+	}
+
+	.snapshot figcaption {
+		margin-bottom: 0.5rem;
+	}
+
+	.snapshot .cx-row,
+	.snapshot .cx-axis {
+		--cx-label: 11.5rem;
+		grid-template-columns: var(--cx-label) minmax(0, 1fr) 4.75rem 6.5rem;
+		padding-inline: 0;
+	}
+
+	.snapshot .cx-row:not(.column-names) {
+		padding-block: 0.25rem;
+	}
+
+	.snapshot .cx-track.dual {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 3px;
+	}
+
+	.snapshot .cx-track.dual .cx-fill {
+		height: 0.5rem;
+		border-radius: 0 2px 2px 0;
+	}
+
+	.rival-col {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		line-height: 1.2;
+	}
+
+	.rival-col small {
+		color: var(--iterum-muted);
+		font-size: var(--sl-text-2xs);
+		font-weight: 400;
+	}
+
+	.snapshot .column-names {
+		min-height: 1.5rem;
+	}
+
+	.column-names .cx-value {
+		color: var(--iterum-muted);
+		font-size: var(--sl-text-xs);
+		font-weight: 400;
+	}
+
+	.whats-new {
+		max-width: 72ch;
+		min-width: 0;
+		margin-top: 0;
+		font-size: 0.9375rem;
+	}
+
+	.whats-new :global(:is(h2, h3, h4)) {
+		font-size: 1.0625rem;
+	}
+
+	.whats-new :global(:not(pre) > code) {
+		background: transparent;
+		padding: 0;
+		color: var(--iterum-ink);
+	}
+
+	.whats-new :global(:is(ul, ol)) {
+		padding-inline-start: 1.125rem;
+	}
+
+	.home .guides {
+		list-style: none;
+		padding: 0;
+	}
+
+	.guides li {
+		display: grid;
+		grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+		gap: 0.125rem 1.5rem;
+		border-bottom: 1px solid var(--iterum-border);
+		padding-block: 0.75rem;
+		font-size: 0.9375rem;
+	}
+
+	.guides li:first-child {
+		padding-top: 0;
+	}
+
+	.guides li:last-child {
+		border-bottom: 0;
+	}
+
+	.guides a {
+		font-weight: 500;
+	}
+
+	@media (max-width: 60rem) {
+		.hero-grid,
+		.rail {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.readings {
+			justify-content: start;
+		}
+
+		.start :global([role='tabpanel'] pre) {
+			min-height: 0;
+		}
+	}
+
+	@media (max-width: 52rem) {
+		.layout ol {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 3px;
+		}
+
+		.layout li {
+			grid-column: auto;
+			grid-template-rows: none;
+			grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.cells {
+			grid-template-columns: repeat(var(--n), 1.375rem);
+			justify-content: start;
+			justify-self: start;
+			height: 1.375rem;
+			margin: 0;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.capabilities {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.capabilities > div:nth-child(n) {
+			border-inline-end: 0;
+			border-bottom: 1px solid var(--iterum-border);
+			padding: 1.25rem 0;
+		}
+
+		.capabilities > div:first-child {
+			padding-top: 0;
+		}
+
+		.capabilities > div:last-child {
+			border-bottom: 0;
+			padding-bottom: 0;
+		}
+
+		.guides li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.readings {
+			gap: 0.75rem 0.875rem;
+			justify-content: space-between;
+		}
+	}
+</style>
