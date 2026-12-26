@@ -6,6 +6,8 @@ lifecycle management for Roblox.
 Part of [Struere](https://github.com/struere), built to pair with
 [Nuntiare](https://github.com/struere/nuntiare). · [Docs & benchmarks](https://struere.github.io/purgare/)
 
+The [seven-library comparison](docs/DESIGN.md) includes protected keyed replacement, repeated cleanup and middle removal.
+
 ## Quick start
 
 ### Basic scope

@@ -581,7 +581,7 @@ local function findLastSlot(self: any, object: any): number?
 		dupIdx = idx
 	end
 	for i = len - 1, 1, -2 do
-		if items[i + 1] ~= KIND_NONE and items[i] == object then
+		if items[i] == object and items[i + 1] ~= KIND_NONE then
 			return i
 		end
 	end
@@ -805,7 +805,12 @@ function Purgare:Set(key: any, object: any, cleanup: any): any
 				end
 				items[existingSlot] = object
 				items[len] = kind
-				if oldKind ~= KIND_NONE then
+				if oldKind == KIND_DESTROY then
+					local ok, err = xpcall(callDestroy, errorHandler, oldObj)
+					if not ok then
+						warnFn("Purgare cleanup error:\n" .. tostring(err))
+					end
+				elseif oldKind ~= KIND_NONE then
 					runSafe(oldObj, oldKind)
 				end
 				return object

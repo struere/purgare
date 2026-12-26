@@ -2,6 +2,10 @@
 
 All notable changes to Purgare are documented here.
 
+## Unreleased
+
+- Reduced method dispatch on keyed Destroy replacement and tag reads during reverse scans. Refreshed both seven-library datasets.
+
 ## 0.1.0 - 25 December 2026
 
 Initial release of Purgare, part of [Struere](https://github.com/struere).

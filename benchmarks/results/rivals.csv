@@ -1,167 +1,167 @@
 lib,mode,workload,rounds,median_ms,mean_ms,min_ms,max_ms,status
-Purgare,interpreted,new_clean_empty (50k),11,10.766,10.724,10.446,10.845,ok
-Trove,interpreted,new_clean_empty (50k),11,13.029,13.081,12.434,13.574,ok
-Janitor,interpreted,new_clean_empty (50k),11,17.250,17.372,15.946,18.110,ok
-Maid,interpreted,new_clean_empty (50k),11,16.988,16.980,16.606,17.386,ok
-Broom,interpreted,new_clean_empty (50k),11,9.486,9.551,9.131,10.328,ok
-Cull,interpreted,new_clean_empty (50k),11,12.053,11.926,11.037,12.347,ok
-Scythe,interpreted,new_clean_empty (50k),11,9.163,9.185,8.947,9.616,ok
-Purgare,interpreted,add_fn_1_clean (20k),11,13.519,13.632,13.054,14.133,ok
-Trove,interpreted,add_fn_1_clean (20k),11,11.545,11.592,11.018,12.257,ok
-Janitor,interpreted,add_fn_1_clean (20k),11,13.615,13.609,13.060,14.004,ok
-Maid,interpreted,add_fn_1_clean (20k),11,16.653,16.646,15.545,17.249,ok
-Broom,interpreted,add_fn_1_clean (20k),11,12.085,12.151,11.768,12.675,ok
-Cull,interpreted,add_fn_1_clean (20k),11,16.354,16.694,16.156,18.727,ok
-Scythe,interpreted,add_fn_1_clean (20k),11,10.102,10.177,9.895,10.810,ok
-Purgare,interpreted,add_fn_8_clean (5k x 8),11,12.516,12.518,12.150,12.987,ok
-Trove,interpreted,add_fn_8_clean (5k x 8),11,12.370,12.477,11.457,12.990,ok
-Janitor,interpreted,add_fn_8_clean (5k x 8),11,12.662,12.704,12.284,13.142,ok
-Maid,interpreted,add_fn_8_clean (5k x 8),11,20.128,20.160,19.166,21.039,ok
-Broom,interpreted,add_fn_8_clean (5k x 8),11,10.624,10.625,10.404,10.923,ok
-Cull,interpreted,add_fn_8_clean (5k x 8),11,14.672,14.624,14.201,15.103,ok
-Scythe,interpreted,add_fn_8_clean (5k x 8),11,9.776,9.838,9.149,10.680,ok
-Purgare,interpreted,add_fn_64_clean (1k x 64),11,14.438,14.429,13.746,14.914,ok
-Trove,interpreted,add_fn_64_clean (1k x 64),11,15.433,15.429,14.922,15.896,ok
-Janitor,interpreted,add_fn_64_clean (1k x 64),11,16.749,16.677,16.166,16.938,ok
-Maid,interpreted,add_fn_64_clean (1k x 64),11,26.754,26.697,26.048,27.122,ok
-Broom,interpreted,add_fn_64_clean (1k x 64),11,11.462,11.436,11.081,11.820,ok
-Cull,interpreted,add_fn_64_clean (1k x 64),11,16.302,16.284,15.275,17.235,ok
-Scythe,interpreted,add_fn_64_clean (1k x 64),11,12.628,12.827,12.285,13.981,ok
-Purgare,interpreted,add_destroy_8_clean (5k x 8),11,17.436,17.267,16.266,17.907,ok
-Trove,interpreted,add_destroy_8_clean (5k x 8),11,17.224,17.137,16.453,17.666,ok
-Janitor,interpreted,add_destroy_8_clean (5k x 8),11,17.716,17.849,17.182,18.864,ok
-Maid,interpreted,add_destroy_8_clean (5k x 8),11,23.511,23.552,23.115,24.550,ok
-Broom,interpreted,add_destroy_8_clean (5k x 8),11,13.649,13.554,12.924,13.985,ok
-Cull,interpreted,add_destroy_8_clean (5k x 8),11,17.563,17.683,16.558,18.887,ok
-Scythe,interpreted,add_destroy_8_clean (5k x 8),11,12.841,12.777,11.683,13.212,ok
-Purgare,interpreted,connect_8_clean (5k x 8),11,16.973,17.083,16.632,17.603,ok
-Trove,interpreted,connect_8_clean (5k x 8),11,23.420,23.562,22.919,24.478,ok
-Janitor,interpreted,connect_8_clean (5k x 8),11,18.167,18.141,17.348,18.724,ok
-Maid,interpreted,connect_8_clean (5k x 8),11,27.924,27.997,26.696,29.265,ok
-Broom,interpreted,connect_8_clean (5k x 8),11,13.934,13.908,13.260,14.490,ok
-Cull,interpreted,connect_8_clean (5k x 8),11,17.580,17.392,16.060,18.263,ok
-Scythe,interpreted,connect_8_clean (5k x 8),11,13.744,13.703,12.915,14.326,ok
-Purgare,interpreted,reuse_8_cycles (5k x 8),11,18.453,18.335,17.369,19.506,ok
-Trove,interpreted,reuse_8_cycles (5k x 8),11,16.707,16.556,15.325,17.374,ok
-Janitor,interpreted,reuse_8_cycles (5k x 8),11,13.610,13.847,12.811,16.953,ok
-Maid,interpreted,reuse_8_cycles (5k x 8),11,20.977,21.554,20.558,24.566,ok
-Broom,interpreted,reuse_8_cycles (5k x 8),11,10.828,10.842,10.166,11.995,ok
-Cull,interpreted,reuse_8_cycles (5k x 8),11,14.507,14.436,13.642,15.178,ok
-Scythe,interpreted,reuse_8_cycles (5k x 8),11,13.817,13.814,12.611,14.899,ok
-Purgare,interpreted,keyed_replace (20k),11,9.909,10.195,9.437,12.262,ok
+Purgare,interpreted,new_clean_empty (50k),11,7.986,8.011,7.835,8.192,ok
+Trove,interpreted,new_clean_empty (50k),11,9.547,9.572,9.423,9.856,ok
+Janitor,interpreted,new_clean_empty (50k),11,14.463,14.595,14.302,15.497,ok
+Maid,interpreted,new_clean_empty (50k),11,12.460,12.534,12.282,13.192,ok
+Broom,interpreted,new_clean_empty (50k),11,7.273,7.458,7.138,9.195,ok
+Cull,interpreted,new_clean_empty (50k),11,9.088,9.079,8.881,9.535,ok
+Scythe,interpreted,new_clean_empty (50k),11,7.026,7.019,6.807,7.250,ok
+Purgare,interpreted,add_fn_1_clean (20k),11,9.984,10.064,9.826,10.717,ok
+Trove,interpreted,add_fn_1_clean (20k),11,8.521,8.544,8.301,8.859,ok
+Janitor,interpreted,add_fn_1_clean (20k),11,8.912,8.934,8.779,9.132,ok
+Maid,interpreted,add_fn_1_clean (20k),11,12.482,12.565,12.238,13.223,ok
+Broom,interpreted,add_fn_1_clean (20k),11,8.905,8.883,8.704,9.019,ok
+Cull,interpreted,add_fn_1_clean (20k),11,11.899,11.996,11.803,12.291,ok
+Scythe,interpreted,add_fn_1_clean (20k),11,7.513,7.553,7.412,7.803,ok
+Purgare,interpreted,add_fn_8_clean (5k x 8),11,9.421,9.451,9.213,9.953,ok
+Trove,interpreted,add_fn_8_clean (5k x 8),11,9.201,9.255,9.163,9.467,ok
+Janitor,interpreted,add_fn_8_clean (5k x 8),11,9.037,9.112,8.924,9.570,ok
+Maid,interpreted,add_fn_8_clean (5k x 8),11,15.054,15.153,14.777,15.836,ok
+Broom,interpreted,add_fn_8_clean (5k x 8),11,7.803,7.944,7.729,8.469,ok
+Cull,interpreted,add_fn_8_clean (5k x 8),11,10.931,10.965,10.656,11.483,ok
+Scythe,interpreted,add_fn_8_clean (5k x 8),11,7.519,7.549,7.326,7.896,ok
+Purgare,interpreted,add_fn_64_clean (1k x 64),11,11.121,11.256,10.999,12.136,ok
+Trove,interpreted,add_fn_64_clean (1k x 64),11,11.587,11.626,11.376,11.966,ok
+Janitor,interpreted,add_fn_64_clean (1k x 64),11,12.530,12.584,12.305,12.938,ok
+Maid,interpreted,add_fn_64_clean (1k x 64),11,20.316,20.305,19.983,20.654,ok
+Broom,interpreted,add_fn_64_clean (1k x 64),11,8.708,8.717,8.353,9.161,ok
+Cull,interpreted,add_fn_64_clean (1k x 64),11,12.449,12.506,12.235,12.753,ok
+Scythe,interpreted,add_fn_64_clean (1k x 64),11,9.878,9.987,9.794,10.294,ok
+Purgare,interpreted,add_destroy_8_clean (5k x 8),11,13.021,13.125,12.858,13.786,ok
+Trove,interpreted,add_destroy_8_clean (5k x 8),11,12.660,12.739,12.509,13.348,ok
+Janitor,interpreted,add_destroy_8_clean (5k x 8),11,12.979,12.992,12.738,13.532,ok
+Maid,interpreted,add_destroy_8_clean (5k x 8),11,17.329,17.313,17.063,17.665,ok
+Broom,interpreted,add_destroy_8_clean (5k x 8),11,10.038,10.079,9.990,10.264,ok
+Cull,interpreted,add_destroy_8_clean (5k x 8),11,12.976,13.009,12.863,13.279,ok
+Scythe,interpreted,add_destroy_8_clean (5k x 8),11,9.412,9.448,9.302,9.607,ok
+Purgare,interpreted,connect_8_clean (5k x 8),11,12.456,12.484,12.315,12.737,ok
+Trove,interpreted,connect_8_clean (5k x 8),11,17.434,17.463,17.257,17.639,ok
+Janitor,interpreted,connect_8_clean (5k x 8),11,13.408,13.466,13.347,13.865,ok
+Maid,interpreted,connect_8_clean (5k x 8),11,20.219,20.350,20.092,20.907,ok
+Broom,interpreted,connect_8_clean (5k x 8),11,10.300,10.315,10.156,10.627,ok
+Cull,interpreted,connect_8_clean (5k x 8),11,12.871,12.865,12.729,13.019,ok
+Scythe,interpreted,connect_8_clean (5k x 8),11,10.131,10.065,9.862,10.257,ok
+Purgare,interpreted,reuse_8_cycles (5k x 8),11,13.539,13.675,13.316,14.880,ok
+Trove,interpreted,reuse_8_cycles (5k x 8),11,12.058,12.170,11.779,12.897,ok
+Janitor,interpreted,reuse_8_cycles (5k x 8),11,10.020,10.020,9.793,10.263,ok
+Maid,interpreted,reuse_8_cycles (5k x 8),11,15.866,15.896,15.578,16.225,ok
+Broom,interpreted,reuse_8_cycles (5k x 8),11,8.203,8.218,8.062,8.474,ok
+Cull,interpreted,reuse_8_cycles (5k x 8),11,10.659,10.654,10.484,11.005,ok
+Scythe,interpreted,reuse_8_cycles (5k x 8),11,10.290,10.339,10.116,10.823,ok
+Purgare,interpreted,keyed_replace (20k),11,6.560,6.618,6.479,6.816,ok
 Trove,interpreted,keyed_replace (20k),11,,,,,skip
-Janitor,interpreted,keyed_replace (20k),11,8.169,8.208,7.714,9.418,ok
-Maid,interpreted,keyed_replace (20k),11,4.729,4.993,4.332,7.757,ok
+Janitor,interpreted,keyed_replace (20k),11,6.089,6.192,6.034,6.793,ok
+Maid,interpreted,keyed_replace (20k),11,3.406,3.405,3.341,3.504,ok
 Broom,interpreted,keyed_replace (20k),11,,,,,skip
-Cull,interpreted,keyed_replace (20k),11,6.485,6.604,5.986,7.603,ok
+Cull,interpreted,keyed_replace (20k),11,4.504,4.535,4.441,4.810,ok
 Scythe,interpreted,keyed_replace (20k),11,,,,,skip
-Purgare,interpreted,keyed_8_clean (5k x 8),11,21.927,21.934,21.199,22.417,ok
+Purgare,interpreted,keyed_8_clean (5k x 8),11,16.261,16.588,16.092,18.650,ok
 Trove,interpreted,keyed_8_clean (5k x 8),11,,,,,skip
-Janitor,interpreted,keyed_8_clean (5k x 8),11,22.551,22.605,21.658,23.487,ok
-Maid,interpreted,keyed_8_clean (5k x 8),11,18.879,19.017,18.289,20.602,ok
+Janitor,interpreted,keyed_8_clean (5k x 8),11,16.666,16.799,16.401,17.480,ok
+Maid,interpreted,keyed_8_clean (5k x 8),11,14.202,14.215,13.836,14.789,ok
 Broom,interpreted,keyed_8_clean (5k x 8),11,,,,,skip
-Cull,interpreted,keyed_8_clean (5k x 8),11,23.329,23.498,22.229,26.964,ok
+Cull,interpreted,keyed_8_clean (5k x 8),11,17.304,17.222,16.805,17.815,ok
 Scythe,interpreted,keyed_8_clean (5k x 8),11,,,,,skip
-Purgare,interpreted,extend_4x2_clean (5k),11,29.933,29.815,28.117,31.006,ok
-Trove,interpreted,extend_4x2_clean (5k),11,29.306,29.341,28.186,30.729,ok
+Purgare,interpreted,extend_4x2_clean (5k),11,22.299,22.227,21.644,22.621,ok
+Trove,interpreted,extend_4x2_clean (5k),11,21.472,21.536,21.233,21.812,ok
 Janitor,interpreted,extend_4x2_clean (5k),11,,,,,skip
 Maid,interpreted,extend_4x2_clean (5k),11,,,,,skip
 Broom,interpreted,extend_4x2_clean (5k),11,,,,,skip
-Cull,interpreted,extend_4x2_clean (5k),11,35.491,35.470,34.209,37.223,ok
+Cull,interpreted,extend_4x2_clean (5k),11,25.901,25.999,25.606,26.655,ok
 Scythe,interpreted,extend_4x2_clean (5k),11,,,,,skip
-Purgare,interpreted,remove_mid_16 (2k x 16),11,26.996,27.216,26.784,28.056,ok
-Trove,interpreted,remove_mid_16 (2k x 16),11,18.015,17.916,16.436,18.849,ok
+Purgare,interpreted,remove_mid_16 (2k x 16),11,19.068,19.086,18.775,19.499,ok
+Trove,interpreted,remove_mid_16 (2k x 16),11,13.253,13.421,12.919,15.392,ok
 Janitor,interpreted,remove_mid_16 (2k x 16),11,,,,,skip
 Maid,interpreted,remove_mid_16 (2k x 16),11,,,,,skip
 Broom,interpreted,remove_mid_16 (2k x 16),11,,,,,skip
 Cull,interpreted,remove_mid_16 (2k x 16),11,,,,,skip
 Scythe,interpreted,remove_mid_16 (2k x 16),11,,,,,skip
-Purgare,interpreted,remove_500_of_1000 (20x),11,18.779,18.615,17.478,19.107,ok
-Trove,interpreted,remove_500_of_1000 (20x),11,58.836,58.939,58.346,59.933,ok
+Purgare,interpreted,remove_500_of_1000 (20x),11,13.889,13.900,13.616,14.273,ok
+Trove,interpreted,remove_500_of_1000 (20x),11,45.702,45.747,44.695,47.218,ok
 Janitor,interpreted,remove_500_of_1000 (20x),11,,,,,skip
 Maid,interpreted,remove_500_of_1000 (20x),11,,,,,skip
 Broom,interpreted,remove_500_of_1000 (20x),11,,,,,skip
 Cull,interpreted,remove_500_of_1000 (20x),11,,,,,skip
 Scythe,interpreted,remove_500_of_1000 (20x),11,,,,,skip
-Purgare,native,new_clean_empty (50k),11,4.715,4.775,4.541,5.165,ok
-Trove,native,new_clean_empty (50k),11,6.688,6.745,6.400,7.300,ok
-Janitor,native,new_clean_empty (50k),11,8.473,8.492,8.227,8.971,ok
-Maid,native,new_clean_empty (50k),11,10.624,10.604,10.227,11.163,ok
-Broom,native,new_clean_empty (50k),11,5.683,5.797,5.434,6.256,ok
-Cull,native,new_clean_empty (50k),11,6.653,6.695,6.350,7.260,ok
-Scythe,native,new_clean_empty (50k),11,2.529,2.539,2.457,2.677,ok
-Purgare,native,add_fn_1_clean (20k),11,5.385,5.312,4.988,5.551,ok
-Trove,native,add_fn_1_clean (20k),11,5.758,5.775,5.447,6.102,ok
-Janitor,native,add_fn_1_clean (20k),11,6.553,6.516,6.159,7.037,ok
-Maid,native,add_fn_1_clean (20k),11,9.799,9.898,9.426,10.379,ok
-Broom,native,add_fn_1_clean (20k),11,5.687,5.622,5.314,5.767,ok
-Cull,native,add_fn_1_clean (20k),11,8.797,8.753,8.122,9.090,ok
-Scythe,native,add_fn_1_clean (20k),11,3.738,3.701,3.499,3.832,ok
-Purgare,native,add_fn_8_clean (5k x 8),11,3.714,3.745,3.570,4.022,ok
-Trove,native,add_fn_8_clean (5k x 8),11,5.882,5.916,5.566,6.480,ok
-Janitor,native,add_fn_8_clean (5k x 8),11,6.252,6.289,5.949,6.710,ok
-Maid,native,add_fn_8_clean (5k x 8),11,10.650,10.618,10.134,10.949,ok
-Broom,native,add_fn_8_clean (5k x 8),11,4.803,4.766,4.260,5.331,ok
-Cull,native,add_fn_8_clean (5k x 8),11,8.526,8.604,8.083,9.290,ok
-Scythe,native,add_fn_8_clean (5k x 8),11,4.916,4.890,4.583,5.062,ok
-Purgare,native,add_fn_64_clean (1k x 64),11,3.801,3.837,3.647,4.103,ok
-Trove,native,add_fn_64_clean (1k x 64),11,7.316,7.340,6.885,7.908,ok
-Janitor,native,add_fn_64_clean (1k x 64),11,9.834,9.781,9.409,10.029,ok
-Maid,native,add_fn_64_clean (1k x 64),11,13.900,13.834,13.207,14.148,ok
-Broom,native,add_fn_64_clean (1k x 64),11,4.848,4.814,4.486,5.106,ok
-Cull,native,add_fn_64_clean (1k x 64),11,9.596,9.722,9.366,10.376,ok
-Scythe,native,add_fn_64_clean (1k x 64),11,6.605,6.571,6.345,6.818,ok
-Purgare,native,add_destroy_8_clean (5k x 8),11,5.249,5.314,5.113,5.550,ok
-Trove,native,add_destroy_8_clean (5k x 8),11,7.699,7.697,7.390,7.971,ok
-Janitor,native,add_destroy_8_clean (5k x 8),11,8.222,8.264,7.932,8.791,ok
-Maid,native,add_destroy_8_clean (5k x 8),11,12.103,12.036,11.664,12.401,ok
-Broom,native,add_destroy_8_clean (5k x 8),11,5.906,5.974,5.579,6.353,ok
-Cull,native,add_destroy_8_clean (5k x 8),11,9.900,10.021,9.191,11.690,ok
-Scythe,native,add_destroy_8_clean (5k x 8),11,6.652,6.615,6.152,6.800,ok
-Purgare,native,connect_8_clean (5k x 8),11,5.990,6.068,5.827,6.347,ok
-Trove,native,connect_8_clean (5k x 8),11,12.400,12.339,11.926,12.675,ok
-Janitor,native,connect_8_clean (5k x 8),11,10.802,10.786,10.455,11.139,ok
-Maid,native,connect_8_clean (5k x 8),11,16.060,16.194,15.652,17.101,ok
-Broom,native,connect_8_clean (5k x 8),11,7.021,6.972,6.437,7.374,ok
-Cull,native,connect_8_clean (5k x 8),11,10.412,10.472,9.968,10.981,ok
-Scythe,native,connect_8_clean (5k x 8),11,7.394,7.438,7.183,7.647,ok
-Purgare,native,reuse_8_cycles (5k x 8),11,5.442,5.480,5.271,5.777,ok
-Trove,native,reuse_8_cycles (5k x 8),11,7.535,7.651,7.151,9.607,ok
-Janitor,native,reuse_8_cycles (5k x 8),11,5.530,5.559,5.347,6.128,ok
-Maid,native,reuse_8_cycles (5k x 8),11,10.155,10.172,9.718,10.491,ok
-Broom,native,reuse_8_cycles (5k x 8),11,3.938,3.875,3.671,4.048,ok
-Cull,native,reuse_8_cycles (5k x 8),11,7.157,7.134,6.681,7.463,ok
-Scythe,native,reuse_8_cycles (5k x 8),11,6.843,6.869,6.626,7.383,ok
-Purgare,native,keyed_replace (20k),11,3.920,3.991,3.771,4.265,ok
+Purgare,native,new_clean_empty (50k),11,3.771,3.785,3.619,3.979,ok
+Trove,native,new_clean_empty (50k),11,5.165,5.239,5.073,5.779,ok
+Janitor,native,new_clean_empty (50k),11,6.282,6.374,6.216,6.793,ok
+Maid,native,new_clean_empty (50k),11,7.969,8.001,7.838,8.341,ok
+Broom,native,new_clean_empty (50k),11,4.494,4.518,4.327,4.751,ok
+Cull,native,new_clean_empty (50k),11,5.253,5.261,4.966,5.552,ok
+Scythe,native,new_clean_empty (50k),11,2.025,2.026,1.953,2.065,ok
+Purgare,native,add_fn_1_clean (20k),11,4.026,4.068,3.946,4.349,ok
+Trove,native,add_fn_1_clean (20k),11,4.344,4.338,4.212,4.475,ok
+Janitor,native,add_fn_1_clean (20k),11,4.907,4.911,4.781,5.082,ok
+Maid,native,add_fn_1_clean (20k),11,7.235,7.264,7.173,7.354,ok
+Broom,native,add_fn_1_clean (20k),11,4.239,4.244,4.125,4.476,ok
+Cull,native,add_fn_1_clean (20k),11,6.537,6.550,6.363,6.765,ok
+Scythe,native,add_fn_1_clean (20k),11,2.780,2.796,2.699,3.040,ok
+Purgare,native,add_fn_8_clean (5k x 8),11,2.906,2.933,2.743,3.472,ok
+Trove,native,add_fn_8_clean (5k x 8),11,4.364,4.371,4.255,4.520,ok
+Janitor,native,add_fn_8_clean (5k x 8),11,5.040,5.050,4.937,5.280,ok
+Maid,native,add_fn_8_clean (5k x 8),11,7.812,7.843,7.579,8.132,ok
+Broom,native,add_fn_8_clean (5k x 8),11,3.395,3.432,3.286,3.614,ok
+Cull,native,add_fn_8_clean (5k x 8),11,6.320,6.364,6.203,6.637,ok
+Scythe,native,add_fn_8_clean (5k x 8),11,3.659,3.661,3.550,3.753,ok
+Purgare,native,add_fn_64_clean (1k x 64),11,2.939,2.938,2.826,3.033,ok
+Trove,native,add_fn_64_clean (1k x 64),11,5.483,5.484,5.272,5.843,ok
+Janitor,native,add_fn_64_clean (1k x 64),11,6.893,6.905,6.525,7.552,ok
+Maid,native,add_fn_64_clean (1k x 64),11,10.548,10.489,10.059,10.973,ok
+Broom,native,add_fn_64_clean (1k x 64),11,3.410,3.521,3.315,3.888,ok
+Cull,native,add_fn_64_clean (1k x 64),11,7.652,7.694,7.259,8.895,ok
+Scythe,native,add_fn_64_clean (1k x 64),11,5.126,5.149,4.910,5.848,ok
+Purgare,native,add_destroy_8_clean (5k x 8),11,3.949,3.948,3.820,4.075,ok
+Trove,native,add_destroy_8_clean (5k x 8),11,5.566,5.666,5.486,6.103,ok
+Janitor,native,add_destroy_8_clean (5k x 8),11,5.479,5.539,5.391,5.738,ok
+Maid,native,add_destroy_8_clean (5k x 8),11,8.836,8.919,8.726,9.538,ok
+Broom,native,add_destroy_8_clean (5k x 8),11,4.367,4.391,4.240,4.692,ok
+Cull,native,add_destroy_8_clean (5k x 8),11,7.263,7.316,7.115,7.739,ok
+Scythe,native,add_destroy_8_clean (5k x 8),11,5.019,5.044,4.928,5.187,ok
+Purgare,native,connect_8_clean (5k x 8),11,4.641,4.678,4.560,4.931,ok
+Trove,native,connect_8_clean (5k x 8),11,9.070,9.094,8.836,9.335,ok
+Janitor,native,connect_8_clean (5k x 8),11,7.898,7.994,7.650,8.694,ok
+Maid,native,connect_8_clean (5k x 8),11,12.042,12.108,11.787,12.520,ok
+Broom,native,connect_8_clean (5k x 8),11,5.302,5.286,5.118,5.512,ok
+Cull,native,connect_8_clean (5k x 8),11,7.791,7.817,7.547,8.285,ok
+Scythe,native,connect_8_clean (5k x 8),11,5.722,5.763,5.590,5.924,ok
+Purgare,native,reuse_8_cycles (5k x 8),11,4.191,4.218,4.150,4.301,ok
+Trove,native,reuse_8_cycles (5k x 8),11,5.598,5.596,5.274,5.842,ok
+Janitor,native,reuse_8_cycles (5k x 8),11,4.234,4.214,4.138,4.279,ok
+Maid,native,reuse_8_cycles (5k x 8),11,7.722,7.760,7.649,7.903,ok
+Broom,native,reuse_8_cycles (5k x 8),11,2.961,2.970,2.899,3.026,ok
+Cull,native,reuse_8_cycles (5k x 8),11,5.357,5.386,5.268,5.574,ok
+Scythe,native,reuse_8_cycles (5k x 8),11,5.272,5.266,5.102,5.499,ok
+Purgare,native,keyed_replace (20k),11,2.792,2.791,2.730,2.865,ok
 Trove,native,keyed_replace (20k),11,,,,,skip
-Janitor,native,keyed_replace (20k),11,3.897,3.903,3.735,4.097,ok
-Maid,native,keyed_replace (20k),11,2.270,2.259,2.158,2.326,ok
+Janitor,native,keyed_replace (20k),11,3.031,3.019,2.944,3.106,ok
+Maid,native,keyed_replace (20k),11,1.733,1.748,1.672,1.855,ok
 Broom,native,keyed_replace (20k),11,,,,,skip
-Cull,native,keyed_replace (20k),11,2.940,3.028,2.843,3.719,ok
+Cull,native,keyed_replace (20k),11,2.269,2.271,2.230,2.305,ok
 Scythe,native,keyed_replace (20k),11,,,,,skip
-Purgare,native,keyed_8_clean (5k x 8),11,6.577,6.556,6.298,6.687,ok
+Purgare,native,keyed_8_clean (5k x 8),11,5.055,5.118,4.999,5.589,ok
 Trove,native,keyed_8_clean (5k x 8),11,,,,,skip
-Janitor,native,keyed_8_clean (5k x 8),11,11.922,11.878,11.421,12.194,ok
-Maid,native,keyed_8_clean (5k x 8),11,9.456,9.415,9.095,9.635,ok
+Janitor,native,keyed_8_clean (5k x 8),11,7.924,7.944,7.789,8.126,ok
+Maid,native,keyed_8_clean (5k x 8),11,6.954,6.991,6.900,7.246,ok
 Broom,native,keyed_8_clean (5k x 8),11,,,,,skip
-Cull,native,keyed_8_clean (5k x 8),11,12.897,13.039,12.272,13.899,ok
+Cull,native,keyed_8_clean (5k x 8),11,9.580,9.601,9.437,9.919,ok
 Scythe,native,keyed_8_clean (5k x 8),11,,,,,skip
-Purgare,native,extend_4x2_clean (5k),11,8.187,8.204,7.781,8.725,ok
-Trove,native,extend_4x2_clean (5k),11,14.536,14.644,13.638,16.768,ok
+Purgare,native,extend_4x2_clean (5k),11,6.216,6.248,6.098,6.546,ok
+Trove,native,extend_4x2_clean (5k),11,10.641,10.688,10.438,11.235,ok
 Janitor,native,extend_4x2_clean (5k),11,,,,,skip
 Maid,native,extend_4x2_clean (5k),11,,,,,skip
 Broom,native,extend_4x2_clean (5k),11,,,,,skip
-Cull,native,extend_4x2_clean (5k),11,20.795,20.883,19.548,21.763,ok
+Cull,native,extend_4x2_clean (5k),11,14.814,14.724,14.392,15.013,ok
 Scythe,native,extend_4x2_clean (5k),11,,,,,skip
-Purgare,native,remove_mid_16 (2k x 16),11,8.132,8.057,7.668,8.266,ok
-Trove,native,remove_mid_16 (2k x 16),11,7.829,7.867,7.334,8.387,ok
+Purgare,native,remove_mid_16 (2k x 16),11,5.951,5.956,5.825,6.147,ok
+Trove,native,remove_mid_16 (2k x 16),11,5.917,5.894,5.738,6.122,ok
 Janitor,native,remove_mid_16 (2k x 16),11,,,,,skip
 Maid,native,remove_mid_16 (2k x 16),11,,,,,skip
 Broom,native,remove_mid_16 (2k x 16),11,,,,,skip
 Cull,native,remove_mid_16 (2k x 16),11,,,,,skip
 Scythe,native,remove_mid_16 (2k x 16),11,,,,,skip
-Purgare,native,remove_500_of_1000 (20x),11,7.085,7.015,6.555,7.319,ok
-Trove,native,remove_500_of_1000 (20x),11,24.197,24.266,23.295,24.868,ok
+Purgare,native,remove_500_of_1000 (20x),11,5.117,5.130,4.936,5.516,ok
+Trove,native,remove_500_of_1000 (20x),11,18.329,18.410,17.959,19.360,ok
 Janitor,native,remove_500_of_1000 (20x),11,,,,,skip
 Maid,native,remove_500_of_1000 (20x),11,,,,,skip
 Broom,native,remove_500_of_1000 (20x),11,,,,,skip

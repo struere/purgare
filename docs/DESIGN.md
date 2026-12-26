@@ -80,7 +80,7 @@ Following the same Luau hash-table layout findings documented in Nuntiare:
   module side-table (`objIndex`) and sets `STATE_INDEXED`:
   - Preserves the 7-field 8-slot `DUPTABLE` layout with zero overhead on
     unindexed cleaners.
-  - Unique objects resolve in **O(1)** (`remove_500_of_1000` is **3.30×–3.50×
+  - Unique objects resolve in **O(1)** (`remove_500_of_1000` is **3.29×–3.58×
     faster than Trove**, and scales O(1) vs O(N)).
   - Duplicate objects map to `-1` and fall back to reverse scan so LIFO
     last-occurrence removal stays exact.
@@ -107,6 +107,12 @@ Following the same Luau hash-table layout findings documented in Nuntiare:
 - `Destroy()` permanently marks the cleaner destroyed so any late async
   addition immediately cleans or skips the late resource instead of leaking it.
 
+For small reverse scans, compare the object before loading its cleanup tag.
+A matching tombstone still fails the tag check. Top-of-stack keyed Destroy
+replacement publishes the new value before calling the protected thunk,
+so a reentrant cleanup sees the replacement. A separate first-drain path
+gave mixed small-scope results and was discarded.
+
 ## 7-Way Benchmark Results
 
 Measured with [benchmarks/bench.luau](../benchmarks/bench.luau) pinned to
@@ -121,32 +127,32 @@ tracebacks.
 
 | Workload | **Purgare** | Trove | Janitor | Maid | Broom | Cull | Scythe |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `new_clean_empty (50k)` | **4.715** | 6.688 | 8.473 | 10.624 | 5.683 | 6.653 | 2.529 |
-| `add_fn_1_clean (20k)` | **5.385** | 5.758 | 6.553 | 9.799 | 5.687 | 8.797 | 3.738 |
-| `add_fn_8_clean (5k × 8)` | **3.714** | 5.882 | 6.252 | 10.650 | 4.803 | 8.526 | 4.916 |
-| `add_fn_64_clean (1k × 64)` | **3.801** | 7.316 | 9.834 | 13.900 | 4.848 | 9.596 | 6.605 |
-| `add_destroy_8_clean (5k × 8)` | **5.249** | 7.699 | 8.222 | 12.103 | 5.906 | 9.900 | 6.652 |
-| `connect_8_clean (5k × 8)` | **5.990** | 12.400 | 10.802 | 16.060 | 7.021 | 10.412 | 7.394 |
-| `reuse_8_cycles (5k × 8)` | **5.442** | 7.535 | 5.530 | 10.155 | 3.938 | 7.157 | 6.843 |
-| `keyed_replace (20k)` | **3.920** | n/a | 3.897 | 2.270 | n/a | 2.940 | n/a |
-| `keyed_8_clean (5k × 8)` | **6.577** | n/a | 11.922 | 9.456 | n/a | 12.897 | n/a |
-| `extend_4x2_clean (5k)` | **8.187** | 14.536 | n/a | n/a | n/a | 20.795 | n/a |
-| `remove_mid_16 (2k × 16)` | **8.132** | 7.829 | n/a | n/a | n/a | n/a | n/a |
-| `remove_500_of_1000 (20×)` | **7.085** | 24.197 | n/a | n/a | n/a | n/a | n/a |
+| `new_clean_empty (50k)` | **3.771** | 5.165 | 6.282 | 7.969 | 4.494 | 5.253 | 2.025 |
+| `add_fn_1_clean (20k)` | **4.026** | 4.344 | 4.907 | 7.235 | 4.239 | 6.537 | 2.780 |
+| `add_fn_8_clean (5k × 8)` | **2.906** | 4.364 | 5.040 | 7.812 | 3.395 | 6.320 | 3.659 |
+| `add_fn_64_clean (1k × 64)` | **2.939** | 5.483 | 6.893 | 10.548 | 3.410 | 7.652 | 5.126 |
+| `add_destroy_8_clean (5k × 8)` | **3.949** | 5.566 | 5.479 | 8.836 | 4.367 | 7.263 | 5.019 |
+| `connect_8_clean (5k × 8)` | **4.641** | 9.070 | 7.898 | 12.042 | 5.302 | 7.791 | 5.722 |
+| `reuse_8_cycles (5k × 8)` | **4.191** | 5.598 | 4.234 | 7.722 | 2.961 | 5.357 | 5.272 |
+| `keyed_replace (20k)` | **2.792** | n/a | 3.031 | 1.733 | n/a | 2.269 | n/a |
+| `keyed_8_clean (5k × 8)` | **5.055** | n/a | 7.924 | 6.954 | n/a | 9.580 | n/a |
+| `extend_4x2_clean (5k)` | **6.216** | 10.641 | n/a | n/a | n/a | 14.814 | n/a |
+| `remove_mid_16 (2k × 16)` | **5.951** | 5.917 | n/a | n/a | n/a | n/a | n/a |
+| `remove_500_of_1000 (20×)` | **5.117** | 18.329 | n/a | n/a | n/a | n/a | n/a |
 
 ### Interpreted (`lune` — Roblox Client) — ms (lower is better)
 
 | Workload | **Purgare** | Trove | Janitor | Maid | Broom | Cull | Scythe |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `new_clean_empty (50k)` | **10.766** | 13.029 | 17.250 | 16.988 | 9.486 | 12.053 | 9.163 |
-| `add_fn_1_clean (20k)` | **13.519** | 11.545 | 13.615 | 16.653 | 12.085 | 16.354 | 10.102 |
-| `add_fn_8_clean (5k × 8)` | **12.516** | 12.370 | 12.662 | 20.128 | 10.624 | 14.672 | 9.776 |
-| `add_fn_64_clean (1k × 64)` | **14.438** | 15.433 | 16.749 | 26.754 | 11.462 | 16.302 | 12.628 |
-| `add_destroy_8_clean (5k × 8)` | **17.436** | 17.224 | 17.716 | 23.511 | 13.649 | 17.563 | 12.841 |
-| `connect_8_clean (5k × 8)` | **16.973** | 23.420 | 18.167 | 27.924 | 13.934 | 17.580 | 13.744 |
-| `reuse_8_cycles (5k × 8)` | **18.453** | 16.707 | 13.610 | 20.977 | 10.828 | 14.507 | 13.817 |
-| `keyed_replace (20k)` | **9.909** | n/a | 8.169 | 4.729 | n/a | 6.485 | n/a |
-| `keyed_8_clean (5k × 8)` | **21.927** | n/a | 22.551 | 18.879 | n/a | 23.329 | n/a |
-| `extend_4x2_clean (5k)` | **29.933** | 29.306 | n/a | n/a | n/a | 35.491 | n/a |
-| `remove_mid_16 (2k × 16)` | **26.996** | 18.015 | n/a | n/a | n/a | n/a | n/a |
-| `remove_500_of_1000 (20×)` | **18.779** | 58.836 | n/a | n/a | n/a | n/a | n/a |
+| `new_clean_empty (50k)` | **7.986** | 9.547 | 14.463 | 12.460 | 7.273 | 9.088 | 7.026 |
+| `add_fn_1_clean (20k)` | **9.984** | 8.521 | 8.912 | 12.482 | 8.905 | 11.899 | 7.513 |
+| `add_fn_8_clean (5k × 8)` | **9.421** | 9.201 | 9.037 | 15.054 | 7.803 | 10.931 | 7.519 |
+| `add_fn_64_clean (1k × 64)` | **11.121** | 11.587 | 12.530 | 20.316 | 8.708 | 12.449 | 9.878 |
+| `add_destroy_8_clean (5k × 8)` | **13.021** | 12.660 | 12.979 | 17.329 | 10.038 | 12.976 | 9.412 |
+| `connect_8_clean (5k × 8)` | **12.456** | 17.434 | 13.408 | 20.219 | 10.300 | 12.871 | 10.131 |
+| `reuse_8_cycles (5k × 8)` | **13.539** | 12.058 | 10.020 | 15.866 | 8.203 | 10.659 | 10.290 |
+| `keyed_replace (20k)` | **6.560** | n/a | 6.089 | 3.406 | n/a | 4.504 | n/a |
+| `keyed_8_clean (5k × 8)` | **16.261** | n/a | 16.666 | 14.202 | n/a | 17.304 | n/a |
+| `extend_4x2_clean (5k)` | **22.299** | 21.472 | n/a | n/a | n/a | 25.901 | n/a |
+| `remove_mid_16 (2k × 16)` | **19.068** | 13.253 | n/a | n/a | n/a | n/a | n/a |
+| `remove_500_of_1000 (20×)` | **13.889** | 45.702 | n/a | n/a | n/a | n/a | n/a |
