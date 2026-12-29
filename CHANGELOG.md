@@ -2,7 +2,7 @@
 
 All notable changes to Purgare are documented here.
 
-## Unreleased
+## 0.1.1 - 29 December 2026
 
 - Reduced method dispatch on keyed Destroy replacement and tag reads during reverse scans. Refreshed both seven-library datasets.
 - Error locations no longer depend on what the compiler inlines. `BindToRenderStep` raises its own error, and `resolveKindSlow()` (behind `Add` and `Set`) is variadic, which Luau never inlines, so its errors always name the file and line that called `Add` or `Set`. Messages are unchanged.
