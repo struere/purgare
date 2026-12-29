@@ -113,6 +113,25 @@ replacement publishes the new value before calling the protected thunk,
 so a reentrant cleanup sees the replacement. A separate first-drain path
 gave mixed small-scope results and was discarded.
 
+### Error levels, child re-entrancy, and compiler health
+
+- `resolveKindSlow()` raises at level 3, the caller of `Add` or `Set`. It takes an
+  unused `...` because Luau never inlines a variadic function; inlining would remove
+  a stack level and lose the caller's line. Returning the message and raising in
+  `Add` and `Set` was 6-10% slower on native `keyed_replace` in every form tried.
+- `drain()` puts a child scope back in its parent's slot while the child drains. A
+  child cleanup can add to the parent, replace the child or detach it, so afterwards
+  `drain()` checks that the child's `_parentSlot` is still that slot. A callback that
+  takes a child out of its slot goes through `clearSlot()` or the in-place replacement
+  in `Set`, and `drain()` itself resets the field once the child is finished. Comparing the slot's contents
+  instead cost 5-7% on native `extend_4x2_clean`.
+- Known limit: if a child's cleanup detaches or replaces its own scope while the parent
+  is cleaning, and then throws, the child's remaining tasks do not run. The retry finds
+  a child only through its parent's slot.
+- The compiler skips no function and reports no lowering or register-allocation errors.
+- There is no native speedup check in the gate: the work is mostly tables, calls and
+  coroutines (about 2-3x native), too small a ratio to test reliably.
+
 ## 7-Way Benchmark Results
 
 Measured with [benchmarks/bench.luau](../benchmarks/bench.luau) pinned to

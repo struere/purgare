@@ -5,6 +5,11 @@ All notable changes to Purgare are documented here.
 ## Unreleased
 
 - Reduced method dispatch on keyed Destroy replacement and tag reads during reverse scans. Refreshed both seven-library datasets.
+- Error locations no longer depend on what the compiler inlines. `BindToRenderStep` raises its own error, and `resolveKindSlow()` (behind `Add` and `Set`) is variadic, which Luau never inlines, so its errors always name the file and line that called `Add` or `Set`. Messages are unchanged.
+- Fixed two scopes sharing one pooled array after a parent was destroyed while a child was still inside its own `Clean()`, from the child's cleanup or while it yielded. Cleaning one of them then ran the other's tasks.
+- Fixed a re-entrancy bug in `drain()`'s `KIND_CHILD` branch where a child cleanup calling `parent:Add(...)`, replacing its own key via `parent:Set(...)`, or detaching itself had `self._len` overwritten with `expectedLen`, dropping newly added tasks or corrupting `_dead`.
+- Added `tests/Spec/errors_and_pooling.spec.luau` covering caller-line checks for every public validation error, pool hygiene across boundary sizes, errors, re-entrancy, pool overflow, oversized arrays, and self-cancelling threads, plus no-compaction duplicate `objIndex` removal.
+- Rejected: returning the message from `resolveKindSlow()` and raising in `Add` and `Set`. Every form tried made native `keyed_replace` 6-10% slower. With every fix in this release, `keyed_replace` measures 0.955x native and 1.000x interpreted, and `extend_4x2_clean` 0.978x and 0.976x (median of 3 processes).
 
 ## 0.1.0 - 25 December 2026
 
