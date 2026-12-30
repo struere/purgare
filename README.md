@@ -6,7 +6,7 @@ lifecycle management for Roblox.
 Part of [Struere](https://github.com/struere), built to pair with
 [Nuntiare](https://github.com/struere/nuntiare).
 
-Release: [v0.1.1](https://github.com/struere/purgare/releases/tag/v0.1.1) · [Documentation & benchmarks](https://struere.github.io/purgare/)
+Release: [v0.1.2](https://github.com/struere/purgare/releases/tag/v0.1.2) · [Documentation & benchmarks](https://struere.github.io/purgare/)
 
 The [seven-library comparison](docs/DESIGN.md) includes protected keyed replacement, repeated cleanup and middle removal.
 

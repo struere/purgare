@@ -29,7 +29,7 @@
 
 local Purgare = {}
 Purgare.__index = Purgare
-Purgare.VERSION = "0.1.1"
+Purgare.VERSION = "0.1.2"
 
 local hasTask = type(task) == "table" and type(task.cancel) == "function"
 local taskCancel: (thread) -> () = if hasTask then task.cancel else coroutine.close

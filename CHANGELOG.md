@@ -2,7 +2,7 @@
 
 All notable changes to Purgare are documented here.
 
-## Unreleased
+## 0.1.2 - 29 December 2026
 
 - Renamed three private fields so that no method shares a hash slot with two of them. In native
   code `IsCleaning` is 2.05 times as fast, adding and detaching an item 1.20 times, and adding and

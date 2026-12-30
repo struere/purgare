@@ -22,7 +22,7 @@ local Purgare = require(ReplicatedStorage.Purgare)
 | --- | --- |
 | `Purgare.new()` | Creates a new empty `Purgare` cleaner (1 table allocation; backing arrays allocate lazily on first insertion). |
 | `Purgare.is(value)` | Returns `true` if `value` is a `Purgare` instance, `false` otherwise. |
-| `Purgare.VERSION` | Version string (e.g. `"0.1.1"`). |
+| `Purgare.VERSION` | Version string (e.g. `"0.1.2"`). |
 
 ## Tracking and keys
 
