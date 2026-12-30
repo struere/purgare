@@ -4,7 +4,9 @@
 lifecycle management for Roblox.
 
 Part of [Struere](https://github.com/struere), built to pair with
-[Nuntiare](https://github.com/struere/nuntiare). · [Docs & benchmarks](https://struere.github.io/purgare/)
+[Nuntiare](https://github.com/struere/nuntiare).
+
+Release: [v0.1.1](https://github.com/struere/purgare/releases/tag/v0.1.1) · [Documentation & benchmarks](https://struere.github.io/purgare/)
 
 The [seven-library comparison](docs/DESIGN.md) includes protected keyed replacement, repeated cleanup and middle removal.
 
@@ -115,7 +117,8 @@ each leave sharp edges that surface in real games:
 
 ## Install
 
-Build from source with the tools pinned in `rokit.toml`:
+Download `Purgare.rbxm` from [the latest release](https://github.com/struere/purgare/releases/latest),
+or build it yourself with the tools pinned in `rokit.toml`:
 
 ```sh
 rokit install
@@ -157,14 +160,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File benchmarks/pinned.ps1 lunebl
 
 ### Documentation site
 
-Built with Astro Starlight from the repository's Markdown docs and committed
-benchmark CSVs (same pipeline as Celer):
+Built with Astro Starlight from the Markdown docs in this repository:
 
 ```sh
 cd tools/site
 npm ci
 npm run dev      # live preview
-npm run build    # sync docs + astro build + link & anchor check
+npm run build    # sync docs, build, check links
 ```
 
 ## Licence

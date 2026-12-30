@@ -1,4 +1,4 @@
-# Purgare Design & Performance Findings
+# Purgare design
 
 Purgare is a Roblox-compatible Luau cleanup and resource lifecycle library
 (`src/init.luau`) built for [Struere](https://github.com/struere) and
