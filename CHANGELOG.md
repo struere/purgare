@@ -11,6 +11,11 @@ All notable changes to Purgare are documented here.
 - Rejected: `Delay` through the shared `runTrackedThread` that `Defer` uses. It saves a closure, but
   adding eight and cleaning them was 5% slower in native code and a tie interpreted.
 
+- Fixed `Clean` returning before its only child scope was empty, when that child was already inside its
+  own `Clean`. With two or more tasks it already finished the child first.
+- `Set` with the object a key already holds is a no-op for every value, as documented. It threw when
+  that object could only be cleaned by the function given the first time.
+
 ## 0.1.1 - 29 December 2026
 
 - Reduced method dispatch on keyed Destroy replacement and tag reads during reverse scans. Refreshed both seven-library datasets.

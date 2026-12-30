@@ -741,6 +741,13 @@ function Purgare:Add(object: any, cleanup: any): any
 	return object
 end
 
+-- Whether `key` already holds `object`. While cleaning, a key can outlive its slot.
+local function isKeyed(self: any, key: any, object: any): boolean
+	local keys = self._named
+	local slot = keys and keys[key]
+	return slot ~= nil and slot ~= false and slot < self._size and self._items[slot] == object
+end
+
 function Purgare:Set(key: any, object: any, cleanup: any): any
 	if key == nil then
 		error("Purgare: Set key cannot be nil", 2)
@@ -762,15 +769,16 @@ function Purgare:Set(key: any, object: any, cleanup: any): any
 					kind = KIND_DESTROY
 				elseif type(object.Disconnect) == "function" then
 					kind = KIND_DISCONNECT
-				else
-					kind = resolveKindSlow(object, nil)
 				end
-			else
-				kind = resolveKindSlow(object, nil)
 			end
 		elseif t == "thread" then
 			kind = KIND_THREAD
-		else
+		end
+		if kind == nil then
+			-- Its cleanup may have been given to an earlier Set, so look there first.
+			if isKeyed(self, key, object) then
+				return object
+			end
 			kind = resolveKindSlow(object, nil)
 		end
 	else
@@ -1640,6 +1648,9 @@ function Purgare:Clean()
 			if not ok then
 				warnFn("Purgare cleanup error:\n" .. tostring(err))
 			end
+		elseif kind == KIND_CHILD then
+			-- drain() finishes a child that is already inside its own Clean().
+			self._size = len
 		elseif kind ~= KIND_NONE then
 			local ok, err = xpcall(runItem, errorHandler, obj, kind)
 			if not ok then

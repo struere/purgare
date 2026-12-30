@@ -590,5 +590,44 @@ do
 	largeCleaner:Destroy()
 end
 
+-- Clean() finishes a child that is inside its own Clean(), alone or among others.
+for extra = 0, 1 do
+	local Purgare = load()
+	local log = {}
+	local parent = Purgare.new()
+	for _ = 1, extra do
+		parent:Add(function() table.insert(log, "base") end)
+	end
+	local child = parent:Extend()
+	child:Add(function() table.insert(log, "first") end)
+	child:Add(function()
+		parent:Clean()
+		table.insert(log, `after, {child:Count()} left`)
+	end)
+	child:Clean()
+	assert(table.concat(log, "; ") == (if extra == 0 then "first; after, 0 left" else "first; base; after, 0 left"), table.concat(log, "; "))
+	assert(child:IsDestroyed() and parent:Count() == 0 and not parent:IsCleaning())
+	parent:Add(function() table.insert(log, "again") end)
+	parent:Clean()
+	assert(log[#log] == "again")
+end
+
+-- Setting a key to what it holds is a no-op, even when only its first cleanup can clean it.
+do
+	local Purgare = load()
+	local cleaner = Purgare.new()
+	local cleaned = 0
+	for _, object in { 42, "name", {} } :: { any } do
+		cleaner:Set("slot", object, function() cleaned += 1 end)
+		local before = cleaned
+		assert(cleaner:Set("slot", object) == object and cleaned == before and cleaner:Count() == 1)
+		assert(not pcall(cleaner.Set, cleaner, "other", object) and cleaner:Count() == 1)
+		assert(not pcall(cleaner.Set, cleaner, "slot", 43) and cleaner:Get("slot") == object)
+	end
+	cleaner:Destroy()
+	assert(cleaned == 3)
+	assert(not pcall(cleaner.Set, cleaner, "slot", 42))
+end
+
 finished()
 print("lifecycle_and_edge_cases.spec: all lifecycle and edge case tests passed")
