@@ -154,7 +154,7 @@ do
 		assert(cleaner:Get(`k{i}`) == items[i], `key k{i} survived compaction`)
 	end
 
-	-- Destroy child 20 manually AFTER compaction (verifies _parentSlot was updated!).
+	-- Destroy child 20 manually AFTER compaction (verifies _parentIndex was updated!).
 	children[20]:Destroy()
 	Gate.expectLog(log, "child:20", "child 20 destroyed independently after compaction")
 	assert(cleaner:Count() == 9, `expected 9 after child 20 unlink, got {cleaner:Count()}`)
@@ -186,7 +186,7 @@ do
 	end
 	assert(cleaned == 999, `expected 999 replaced cleanups, got {cleaned}`)
 	assert(cleaner:Count() == 1)
-	assert((cleaner :: any)._len == 2, `top-of-stack churn keeps _len == 2 (1 slot), got {(cleaner :: any)._len}`)
+	assert((cleaner :: any)._size == 2, `top-of-stack churn keeps _size == 2 (1 slot), got {(cleaner :: any)._size}`)
 	cleaner:Clean()
 	assert(cleaned == 1000 and cleaner:Count() == 0)
 end

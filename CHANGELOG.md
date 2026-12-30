@@ -2,6 +2,15 @@
 
 All notable changes to Purgare are documented here.
 
+## Unreleased
+
+- Renamed three private fields so that no method shares a hash slot with two of them. In native
+  code `IsCleaning` is 2.05 times as fast, adding and detaching an item 1.20 times, and adding and
+  removing one 1.09 times. Interpreted, `IsCleaning` is 1.14 times as fast and the rest within 2%
+  (Apple M1, Lune 0.11.2, median of 3 processes).
+- Rejected: `Delay` through the shared `runTrackedThread` that `Defer` uses. It saves a closure, but
+  adding eight and cleaning them was 5% slower in native code and a tie interpreted.
+
 ## 0.1.1 - 29 December 2026
 
 - Reduced method dispatch on keyed Destroy replacement and tag reads during reverse scans. Refreshed both seven-library datasets.

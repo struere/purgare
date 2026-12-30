@@ -18,24 +18,26 @@ handling for async races, re-entrancy safety, and zero reference retention.
 Following the same Luau hash-table layout findings documented in Nuntiare:
 
 - Every `Purgare` instance has **7 fields** (7/8 load factor in an 8-slot Luau
-  `DUPTABLE`): `_items`, `_len`, `_dead`, `_keys`, `_state`, `_parent`,
-  `_parentSlot`.
+  `DUPTABLE`): `_items`, `_size`, `_dead`, `_named`, `_state`, `_parent`,
+  `_parentIndex`.
 - Absent references use `false` and `0` instead of `nil`, so every internal
   read hits the inline-cached slot directly with zero `__index` metatable
   fallthrough.
-- Including `_parent` and `_parentSlot` directly in the 7-field template means
+- Including `_parent` and `_parentIndex` directly in the 7-field template means
   `Extend()` child scopes **never** spill from 8 hash slots to 16 slots on
   creation.
 - `_state` packs 3 bits (`STATE_CLEANING = 1`, `STATE_INDEXED = 2`,
   `STATE_DESTROYED = 4`) so the common alive/non-cleaning/unindexed path checks
   `state ~= 0` in one integer comparison (zero `bit32` calls on hot paths).
+- `_size`, `_named` and `_parentIndex` are named so that no method [shares a hash slot](https://github.com/struere/discere/blob/main/docs/FINDINGS.md#keep-method-names-out-of-a-crowded-hash-slot)
+  with two fields.
 
-### 2. Pooled Packed Flat Array (`_items`) + Pooled Lazy Key Map (`_keys`)
+### 2. Pooled Packed Flat Array (`_items`) + Pooled Lazy Key Map (`_named`)
 - Purgare packs `[obj1, kind1, obj2, kind2, ...]` into **one contiguous array**
   (`_items`), initialized lazily on first insertion so empty cleaners allocate
   **1 table total**.
 - Cleared `_items` arrays (whose peak length stayed `<= 256` slots, even across
-  re-entrant `Clean()` growth) and cleared `_keys` hash tables are returned on
+  re-entrant `Clean()` growth) and cleared `_named` hash tables are returned on
   `Clean()` and `Destroy()` to bounded LIFO pools (`hotItems` + up to 31
   overflow slots, `hotKeys` + up to 15 overflow slots). Both short-lived and
   reused cleaners pop pre-sized L1-hot buffers with **zero steady-state heap
@@ -53,11 +55,11 @@ Following the same Luau hash-table layout findings documented in Nuntiare:
 
 ### 3. Single-`xpcall` Tree Drain, Safe Thunks & Batch `table.clear`
 - `Clean()` wraps the entire `drain()` loop in **one `xpcall`** instead of `N`
-  per-item `xpcall`s. `self._len` decrements before invoking each task so a
+  per-item `xpcall`s. `self._size` decrements before invoking each task so a
   throwing task warns with a full traceback and the retry loop resumes draining
   all remaining tasks in exact LIFO order.
 - Re-entrancy step tracking and peak-length tracking in `drain()` only run when
-  `self._len > expectedLen` (zero counter increments on non-re-entrant cleans).
+  `self._size > expectedLen` (zero counter increments on non-re-entrant cleans).
 - Single-item cleaners (`len == 2`) and `runSafe` invoke module-level thunks
   (`callDestroy`, `callDisconnect`) so even method lookup (`obj:Destroy()`)
   happens strictly inside `xpcall` and a throwing `__index` proxy can never
@@ -68,14 +70,14 @@ Following the same Luau hash-table layout findings documented in Nuntiare:
   cleanup while maintaining exact visibility and zero GC retention.
 - `Extend()` children (`KIND_CHILD`) drain directly inside their parent's
   already-active `xpcall` (zero nested `xpcall`s across arbitrarily deep scope
-  trees), keeping the child anchored on the parent stack until `child._len == 0`
+  trees), keeping the child anchored on the parent stack until `child._size == 0`
   so an error inside a child finishes draining the child before continuing the
   parent.
 
 ### 4. Adaptive O(1) Large-Cleaner Indexing, Slot-Hint Detach & Amortized O(1) Compaction
 - Small cleaners (`< 32` items) and add-then-clean large cleaners allocate **no**
   reverse object index.
-- Once a cleaner with `>= 32` items (`_len >= 64`) calls `Remove(obj)` or
+- Once a cleaner with `>= 32` items (`_size >= 64`) calls `Remove(obj)` or
   `Detach(obj)`, Purgare lazily builds an `object -> slot` map in a weak-keyed
   module side-table (`objIndex`) and sets `STATE_INDEXED`:
   - Preserves the 7-field 8-slot `DUPTABLE` layout with zero overhead on
@@ -91,8 +93,8 @@ Following the same Luau hash-table layout findings documented in Nuntiare:
 - Removing an interior item immediately clears its slot (`items[slot] = false`,
   `items[slot + 1] = KIND_NONE`) so the removed object is immediately
   GC-eligible, and compacts in place once `dead >= 16` and `dead * 4 >= len`
-  while preserving strict LIFO order and remapping surviving `_keys`,
-  `objIndex`, and `KIND_CHILD._parentSlot` pointers.
+  while preserving strict LIFO order and remapping surviving `_named`,
+  `objIndex`, and `KIND_CHILD._parentIndex` pointers.
 
 ### 5. Self-Cancelling Thread Safety, Already-Destroyed Instances & Leak-Proof `Destroy()`
 - `cancelThread(t)` checks `coroutine.status(t)`: cancels `"suspended"`
@@ -121,7 +123,7 @@ gave mixed small-scope results and was discarded.
   `Add` and `Set` was 6-10% slower on native `keyed_replace` in every form tried.
 - `drain()` puts a child scope back in its parent's slot while the child drains. A
   child cleanup can add to the parent, replace the child or detach it, so afterwards
-  `drain()` checks that the child's `_parentSlot` is still that slot. A callback that
+  `drain()` checks that the child's `_parentIndex` is still that slot. A callback that
   takes a child out of its slot goes through `clearSlot()` or the in-place replacement
   in `Set`, and `drain()` itself resets the field once the child is finished. Comparing the slot's contents
   instead cost 5-7% on native `extend_4x2_clean`.
